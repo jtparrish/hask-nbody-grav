@@ -4,6 +4,18 @@ module Main (main) where
 -- main = putStrLn "Hello, Haskell!"
 
 import Graphics.Gloss
+import Graphics.Gloss.Data.Vector (mulSV, magV, normalizeV, rotateV)
+
+infixl 6 #+#
+(#+#) :: (Num a, Num b) => (a, b) -> (a, b) -> (a, b)
+(x1, y1) #+# (x2, y2) = (x1 + x2, y1 + y2)
+
+infixl 6 #-#
+(#-#) :: (Num a, Num b) => (a, b) -> (a, b) -> (a, b)
+(x1, y1) #-# (x2, y2) = (x1 - x2, y1 - y2)
+
+divSV :: Vector -> Float -> Vector
+divSV (x, y) d = (x / d, y / d)
 
 newtonG :: Float
 -- newtonG = 6.674e-11
@@ -16,8 +28,8 @@ speedup :: Float
 speedup = 100
 
 data Body = Body {
-    pos :: (Float, Float)
-  , velocity :: (Float, Float)
+    pos :: Point
+  , velocity :: Vector
 }
 
 initBodies :: [Body]
@@ -73,37 +85,28 @@ accelerationsFromPoses poses = accelFold poses []
   where
     accelFold (b:after) before =
       let
-        (x_comps, y_comps) = unzip $ (map $ newton b) others
-        accel = (sum x_comps, sum y_comps)
+        accelItems = (map $ newton b) others
+        accel = foldl' (#+#) (0, 0) accelItems
       in accel : accelFold after (b:before)
       where
         others = before ++ after
-        newton (thisX, thisY) (otherX, otherY) = (mag * norm_sep_x, mag * norm_sep_y)
+        newton this other = mulSV mag norm_sep
           where
-            r = dist (thisX, thisY) (otherX, otherY)
-            (norm_sep_x, norm_sep_y) =
-              (
-                (otherX - thisX) / r
-              , (otherY - thisY) / r
-              )
+            r = dist this other
+            norm_sep = divSV (other #-# this)  r
             mag = newtonG * bodyMass ** 2 / r ** 2
-        dist (thisX, thisY) (otherX, otherY) = sqrt $ (otherX - thisX) ** 2 + (otherY - thisY) ** 2
+        dist this other  = magV $ other #-# this
     accelFold [] _before = []
 
 accelerations :: [Body] -> [(Float, Float)]
 accelerations = accelerationsFromPoses . map pos
 
 applyCoast :: Float -> Body -> Body
-applyCoast deltaT (Body {pos = (pX, pY), velocity = (vX, vY)}) = Body {
-    pos = (pX + vX * deltaT, pY + vY * deltaT)
-  , velocity = (vX, vY)
+applyCoast deltaT body = body {
+    pos = pos body #+# mulSV deltaT (velocity body)
 }
 
 applyAccel :: Float -> (Float, Float) -> Body -> Body
-applyAccel deltaT (accelX, accelY) body = body {
-  velocity =
-    let
-      (oldVx, oldVy) = velocity body
-    in
-      (oldVx + accelX * deltaT, oldVy + accelY * deltaT)
+applyAccel deltaT accel body = body {
+  velocity = velocity body #+# mulSV deltaT accel
 }
