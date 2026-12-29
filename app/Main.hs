@@ -1,8 +1,5 @@
 module Main (main) where
 
--- main :: IO ()
--- main = putStrLn "Hello, Haskell!"
-
 import Graphics.Gloss
 import Graphics.Gloss.Data.Vector (mulSV, magV, normalizeV, rotateV)
 
@@ -46,10 +43,6 @@ initBodies =
   ]
 
 main :: IO ()
--- main = display
---   (InWindow "Static Gloss" (400, 400) (100, 100)) -- Window title, size, position
---   white                                          -- Background color
---   picture                                        -- Picture to draw
 
 main = simulate
   (InWindow "Static Gloss" (400, 400) (100, 100)) -- Window title, size, position
@@ -65,14 +58,6 @@ update dt bodies =
     dt' = speedup * dt
   in
     map (uncurry (applyAccel dt')) . zip (accelerations bodies) . (map (applyCoast dt')) $ bodies
-
-
--- picture :: Picture
--- picture = pictures
---   [ color red (circleSolid 80)
---   , translate (-60) (-120) $ scale 0.2 0.2 $ text "Hello Gloss!"
---   , renderBodies initBodies
---   ]
 
 renderBody :: Body -> Picture
 renderBody (Body {pos = (x, y)}) = translate x y $ color blue (circleSolid 20)
