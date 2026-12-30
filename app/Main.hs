@@ -114,10 +114,10 @@ accelerationsFromPoses posesAndMasses = accelFold posesAndMasses []
       accel : accelFold after (b : before)
    where
     others = before ++ after
-    newton (thisPose, thisM) (otherPose, otherM) = mulSV mag norm_sep
+    newton (thisPose, thisM) (otherPose, otherM) = mulSV mag normSep
      where
       r = dist thisPose otherPose
-      norm_sep = divVS (otherPose #-# thisPose) r
+      normSep = divVS (otherPose #-# thisPose) r
       mag = newtonGStars * otherM / (r ** 2 + eps ** 2)
       eps = 1e-2
     dist this other = magV $ other #-# this
