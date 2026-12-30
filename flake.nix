@@ -26,6 +26,8 @@
         nativeBuildInputs = [
           hPkgs.cabal-install
           hPkgs.haskell-language-server
+          hPkgs.fourmolu
+          hPkgs.hlint
           pkgs.pkg-config
         ];
 
