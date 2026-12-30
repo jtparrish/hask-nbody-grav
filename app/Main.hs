@@ -30,7 +30,7 @@ newtonGStars :: Float
 newtonGStars = newtonG * (1e2 / auInMeters) ** 3 * stellarMassInKg
 
 speedup :: Float
-speedup = 24 * 3600
+speedup = 7 * 24 * 3600
 
 data Body = Body
   { pos :: Point
