@@ -93,7 +93,7 @@ update :: Float -> [Body] -> [Body]
 update dt = if dt < tStep then step (max dt 0) else let dt' = dt - tStep in update dt' . step tStep
 
 step :: Float -> [Body] -> [Body]
-step dt bodies = map (uncurry (applyAccel dt)) . zip (accelerations bodies) . (map (applyCoast dt)) $ bodies
+step dt bodies = (zipWith (applyAccel dt) (accelerations bodies) . map (applyCoast dt)) bodies
 
 renderBody :: Body -> Picture
 renderBody (Body{pos = (x, y)}) = translate x y $ color blue (circleSolid 10)
@@ -116,7 +116,7 @@ accelerationsFromPoses posesAndMasses = accelFold posesAndMasses []
       accel : accelFold after (b : before)
    where
     others = before ++ after
-    newton (thisPose, thisM) (otherPose, otherM) = mulSV mag normSep
+    newton (thisPose, _thisM) (otherPose, otherM) = mulSV mag normSep
      where
       r = dist thisPose otherPose
       normSep = divVS (otherPose #-# thisPose) r
