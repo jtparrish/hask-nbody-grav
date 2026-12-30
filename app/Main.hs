@@ -62,16 +62,18 @@ initBodies =
 
 solarSystem :: [Body]
 solarSystem =
-  [ scaleToStellar Body{pos = (0.0, 0.0), velocity = (0.0, 0.0), mass = 1.988e30} -- a star similar to the sun
-  , scaleToStellar Body{pos = (57.909e9, 0.0), velocity = (0.0, 47.36e3), mass = 0.33011e24} -- a planet similar to mercury
-  , scaleToStellar Body{pos = (108.209e9, 0.0), velocity = (0.0, 35.02e3), mass = 4.8675e24} -- a planet similar to venus
-  , scaleToStellar Body{pos = (149.596e9, 0.0), velocity = (0.0, 29.78e3), mass = 5.9724e24} -- a planet similar to earth
-  , scaleToStellar Body{pos = (227.923e9, 0.0), velocity = (0.0, 24.07e3), mass = 0.64171e24} -- a planet similar to mars
-  , scaleToStellar Body{pos = (778.570e9, 0.0), velocity = (0.0, 13e3), mass = 1898.19e24} -- a planet similar to jupiter
-  , scaleToStellar Body{pos = (1433.529e9, 0.0), velocity = (0.0, 9.68e3), mass = 568.34e24} -- a planet similar to saturn
-  , scaleToStellar Body{pos = (2872.463e9, 0.0), velocity = (0.0, 6.80e3), mass = 86.813e24} -- a planet similar to uranus
-  , scaleToStellar Body{pos = (4495.060e9, 0.0), velocity = (0.0, 5.43e3), mass = 102.413e24} -- a planet similar to neptune
-  ]
+  map
+    scaleToStellar
+    [ Body{pos = (0.0, 0.0), velocity = (0.0, 0.0), mass = 1.988e30} -- a star similar to the sun
+    , Body{pos = (57.909e9, 0.0), velocity = (0.0, 47.36e3), mass = 0.33011e24} -- a planet similar to mercury
+    , Body{pos = (108.209e9, 0.0), velocity = (0.0, 35.02e3), mass = 4.8675e24} -- a planet similar to venus
+    , Body{pos = (149.596e9, 0.0), velocity = (0.0, 29.78e3), mass = 5.9724e24} -- a planet similar to earth
+    , Body{pos = (227.923e9, 0.0), velocity = (0.0, 24.07e3), mass = 0.64171e24} -- a planet similar to mars
+    , Body{pos = (778.570e9, 0.0), velocity = (0.0, 13e3), mass = 1898.19e24} -- a planet similar to jupiter
+    , Body{pos = (1433.529e9, 0.0), velocity = (0.0, 9.68e3), mass = 568.34e24} -- a planet similar to saturn
+    , Body{pos = (2872.463e9, 0.0), velocity = (0.0, 6.80e3), mass = 86.813e24} -- a planet similar to uranus
+    , Body{pos = (4495.060e9, 0.0), velocity = (0.0, 5.43e3), mass = 102.413e24} -- a planet similar to neptune
+    ]
 
 main :: IO ()
 main =
