@@ -1,0 +1,10 @@
+[[language]]
+name = "haskell"
+auto-format = true
+
+[language-server.haskell-language-server.config.haskell]
+formattingProvider = "fourmolu"
+
+[language-server.haskell-language-server.config.haskell.plugin.hlint]
+diagnosticsOn = true
+codeActionsOn = true
