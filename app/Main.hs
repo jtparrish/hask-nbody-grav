@@ -1,7 +1,12 @@
 module Main (main) where
 
+import CircularBuffer
+import Data.Bifunctor (Bifunctor (..))
+import Data.Foldable (toList)
 import Graphics.Gloss
 import Graphics.Gloss.Data.Vector (magV, mulSV, normalizeV, rotateV)
+
+type Trail = CircularBuffer Point
 
 -- Num2 vector addition
 infixl 6 #+#
@@ -124,18 +129,29 @@ solarSystem =
         }
     ]
 
+trailSize :: Int
+trailSize = 200
+
+withTrails :: [Body] -> [(Body, Trail)]
+withTrails = map (\b -> (b, newCB trailSize))
+
 main :: IO ()
 main =
   simulate
     (InWindow "Static Gloss" (400, 400) (100, 100)) -- Window title, size, position
-    white
+    (greyN 0.5)
     60
-    solarSystem
-    renderBodies
-    (const (update . (speedup *)))
+    (withTrails solarSystem)
+    renderBodiesAndTrails
+    (const (updateWithTrail . (speedup *)))
 
 tStep :: Float
 tStep = 3600
+
+updateWithTrail :: Float -> [(Body, Trail)] -> [(Body, Trail)]
+updateWithTrail dt = uncurry zip . first (update dt) . unzip . map updateTrail
+ where
+  updateTrail (b, tr) = (b, push (pos b) tr)
 
 -- subdivide the time delta
 update :: Float -> [Body] -> [Body]
@@ -147,9 +163,9 @@ step dt bodies = (zipWith (applyAccel dt) (accelerations bodies) . map (applyCoa
 renderBody :: Body -> Picture
 renderBody (Body{pos = (x, y), drawColor = c}) = translate x y $ color c (circleSolid 10)
 
-renderBodies :: [Body] -> Picture
+renderBodiesAndTrails :: [(Body, Trail)] -> Picture
 -- renderBodies = pictures . map renderBody
-renderBodies bodies = pictures $ rectangleSolid 5000 1 : map renderBody bodies
+renderBodiesAndTrails bodiesAndTrails = pictures $ rectangleSolid 5000 1 : concatMap (\(b, t) -> [renderBody b, color (drawColor b) $ line $ toList t]) bodiesAndTrails
 
 picsToRender :: [Body] -> [Picture]
 picsToRender bodies = rectangleSolid 5000 1 : map renderBody bodies
