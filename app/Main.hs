@@ -130,7 +130,7 @@ solarSystem =
     ]
 
 trailSize :: Int
-trailSize = 200
+trailSize = 400
 
 withTrails :: [Body] -> [(Body, Trail)]
 withTrails = map (\b -> (b, newCB trailSize))
